@@ -47,6 +47,7 @@ Pallet flow:
 `AA-S-CC-LL` → `01-A-03-02` = aisle 01, side A, column 03, level 02
 
 ## MQTT topics
+> Draft v0.1. Grows with the project; changes go through pull requests.
 
 All messages are JSON. Timestamps (`ts`) are Unix time in milliseconds.
 `{zone}` is one conveyor element: `OUT`, `TT01`, `CV01` … `CV04`, `TT02`, `IN`.
