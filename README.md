@@ -52,4 +52,4 @@ Pallet flow:
 |---|---|
 | `firmware/` | ESP32 code |
 | `wms/` | Backend + web UI |
-| `infra/` | Docker Compose (Mosquitto, WMS, PostgreSQL) |
+| `infrastructure/` | Docker Compose (Mosquitto, WMS, PostgreSQL) |
