@@ -1,0 +1,19 @@
+# Runtime data
+data/
+
+# Secrets
+.env
+
+# PlatformIO
+.pio/
+.vscode/
+
+# Java
+target/
+*.class
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
