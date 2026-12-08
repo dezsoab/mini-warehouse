@@ -17,3 +17,8 @@ target/
 *.iml
 .DS_Store
 Thumbs.db
+
+
+# CAD
+*.sc.lock
+*.sc.bak
