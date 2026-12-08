@@ -8,21 +8,21 @@ void tearDown() {}
 Zone receivingZone()
 {
     Zone zone;
-    zone.update(false, ZoneState::SENDING, ZoneState::EMPTY);
+    zone.update(false, ZoneState::SENDING, ZoneState::EMPTY, 0);
     return zone;
 }
 
 Zone holdingZone()
 {
     Zone zone = receivingZone();
-    zone.update(true, ZoneState::SENDING, ZoneState::EMPTY);
+    zone.update(true, ZoneState::SENDING, ZoneState::EMPTY, 0);
     return zone;
 }
 
 Zone sendingZone()
 {
     Zone zone = holdingZone();
-    zone.update(true, ZoneState::EMPTY, ZoneState::EMPTY);
+    zone.update(true, ZoneState::EMPTY, ZoneState::EMPTY, 0);
     return zone;
 }
 
@@ -42,7 +42,7 @@ void test_empty_starts_receiving_when_prev_sending()
     ZoneState prevZoneState = ZoneState::SENDING;
     ZoneState nextZoneState = ZoneState::EMPTY;
 
-    zone.update(sensorTriggered, prevZoneState, nextZoneState);
+    zone.update(sensorTriggered, prevZoneState, nextZoneState, 0);
 
     TEST_ASSERT_TRUE(zone.state() == ZoneState::RECEIVING);
     TEST_ASSERT_TRUE(zone.motorOn());
@@ -53,7 +53,7 @@ void test_receiving_holds_when_sensor_on()
     Zone zone = receivingZone();
 
     // the pallet arrived so put sensor ON
-    zone.update(true, ZoneState::SENDING, ZoneState::EMPTY);
+    zone.update(true, ZoneState::SENDING, ZoneState::EMPTY, 0);
 
     TEST_ASSERT_TRUE(zone.state() == ZoneState::HOLDING);
     TEST_ASSERT_FALSE(zone.motorOn());
@@ -63,7 +63,7 @@ void test_holding_sends_when_next_empty()
 {
     Zone zone = holdingZone();
 
-    zone.update(true, ZoneState::EMPTY, ZoneState::EMPTY);
+    zone.update(true, ZoneState::EMPTY, ZoneState::EMPTY, 0);
 
     TEST_ASSERT_TRUE(zone.state() == ZoneState::SENDING);
     TEST_ASSERT_TRUE(zone.motorOn());
@@ -72,7 +72,7 @@ void test_holding_sends_when_next_empty()
 void test_holding_waits_while_next_busy()
 {
     Zone zone = holdingZone();
-    zone.update(true, ZoneState::EMPTY, ZoneState::HOLDING);
+    zone.update(true, ZoneState::EMPTY, ZoneState::HOLDING, 0);
 
     TEST_ASSERT_TRUE(zone.state() == ZoneState::HOLDING);
     TEST_ASSERT_FALSE(zone.motorOn());
@@ -81,7 +81,7 @@ void test_holding_waits_while_next_busy()
 void test_sending_empties_when_next_holding()
 {
     Zone zone = sendingZone();
-    zone.update(false, ZoneState::EMPTY, ZoneState::HOLDING);
+    zone.update(false, ZoneState::EMPTY, ZoneState::HOLDING, 0);
     TEST_ASSERT_TRUE(zone.state() == ZoneState::EMPTY);
     TEST_ASSERT_FALSE(zone.motorOn());
 }
@@ -89,10 +89,29 @@ void test_sending_empties_when_next_holding()
 void test_sending_keeps_running_while_sensor_on()
 {
     Zone zone = sendingZone();
-    zone.update(true, ZoneState::EMPTY, ZoneState::HOLDING);
+    zone.update(true, ZoneState::EMPTY, ZoneState::HOLDING, 0);
 
     TEST_ASSERT_TRUE(zone.state() == ZoneState::SENDING);
     TEST_ASSERT_TRUE(zone.motorOn());
+}
+
+void test_receiving_errors_after_travel_timeout()
+{
+    Zone zone = receivingZone();
+    zone.update(false, ZoneState::SENDING, ZoneState::EMPTY, T_TRAVEL_MS + 1);
+
+    TEST_ASSERT_TRUE(zone.state() == ZoneState::ERROR);
+    TEST_ASSERT_FALSE(zone.motorOn());
+}
+
+void test_receiving_waits_within_travel_time()
+{
+    const unsigned long start = 60000; // 1 minute after power-on
+    Zone zone;
+    zone.update(false, ZoneState::SENDING, ZoneState::EMPTY, start);       // starts RECEIVING at 1 minute
+    zone.update(false, ZoneState::SENDING, ZoneState::EMPTY, start + 100); // only 100 ms later
+
+    TEST_ASSERT_TRUE(zone.state() == ZoneState::RECEIVING);
 }
 
 int main()
@@ -105,5 +124,7 @@ int main()
     RUN_TEST(test_holding_waits_while_next_busy);
     RUN_TEST(test_sending_empties_when_next_holding);
     RUN_TEST(test_sending_keeps_running_while_sensor_on);
+    RUN_TEST(test_receiving_errors_after_travel_timeout);
+    RUN_TEST(test_receiving_waits_within_travel_time);
     return UNITY_END();
 }
