@@ -1,4 +1,4 @@
-name: Tests
+name: Firmware Tests
 
 on: [push, pull_request]
 
