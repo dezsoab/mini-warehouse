@@ -114,6 +114,43 @@ void test_receiving_waits_within_travel_time()
     TEST_ASSERT_TRUE(zone.state() == ZoneState::RECEIVING);
 }
 
+void test_holding_errors_when_pallet_lost()
+{
+    Zone zone = holdingZone();
+
+    zone.update(true, ZoneState::EMPTY, ZoneState::HOLDING, 1000);
+    zone.update(false, ZoneState::EMPTY, ZoneState::HOLDING, 1000 + T_LOST_MS + 1);
+
+    TEST_ASSERT_TRUE(zone.state() == ZoneState::ERROR);
+    TEST_ASSERT_FALSE(zone.motorOn());
+}
+
+void test_holding_ignores_short_sensor_drop()
+{
+    Zone zone = holdingZone();
+
+    zone.update(true, ZoneState::EMPTY, ZoneState::HOLDING, 1000);        // seen
+    zone.update(false, ZoneState::EMPTY, ZoneState::HOLDING, 1000 + 100); // short drop
+    zone.update(true, ZoneState::EMPTY, ZoneState::HOLDING, 1000 + 200);  // seen again
+    zone.update(false, ZoneState::EMPTY, ZoneState::HOLDING, 1000 + 400); // 200 ms since seen
+
+    TEST_ASSERT_TRUE(zone.state() == ZoneState::HOLDING);
+    TEST_ASSERT_FALSE(zone.motorOn());
+}
+
+void test_holding_ignores_drop_right_after_arrival()
+{
+    const unsigned long start = 60000; // 1 minute after power-on
+    Zone zone;
+
+    zone.update(false, ZoneState::SENDING, ZoneState::HOLDING, start);        // RECEIVING
+    zone.update(true, ZoneState::SENDING, ZoneState::HOLDING, start + 1000);  // pallet arrived -> HOLDING
+    zone.update(false, ZoneState::SENDING, ZoneState::HOLDING, start + 1100); // 100 ms wobble
+
+    TEST_ASSERT_TRUE(zone.state() == ZoneState::HOLDING);
+    TEST_ASSERT_FALSE(zone.motorOn());
+}
+
 int main()
 {
     UNITY_BEGIN();
@@ -126,5 +163,8 @@ int main()
     RUN_TEST(test_sending_keeps_running_while_sensor_on);
     RUN_TEST(test_receiving_errors_after_travel_timeout);
     RUN_TEST(test_receiving_waits_within_travel_time);
+    RUN_TEST(test_holding_errors_when_pallet_lost);
+    RUN_TEST(test_holding_ignores_short_sensor_drop);
+    RUN_TEST(test_holding_ignores_drop_right_after_arrival);
     return UNITY_END();
 }

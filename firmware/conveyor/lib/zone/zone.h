@@ -10,6 +10,7 @@ enum class ZoneState
 };
 
 constexpr unsigned long T_TRAVEL_MS = 5000;
+constexpr unsigned long T_LOST_MS = 300;
 
 class Zone
 {
@@ -31,6 +32,7 @@ public:
             if (sensorOn)
             {
                 enter(ZoneState::HOLDING, nowMs);
+                lastSeenMs_ = nowMs; // just saw the pallet arrive
             }
             else if (nowMs - stateSinceMs_ > T_TRAVEL_MS)
             {
@@ -39,6 +41,17 @@ public:
             break;
 
         case ZoneState::HOLDING:
+            if (sensorOn)
+            {
+                lastSeenMs_ = nowMs;
+            }
+
+            if (nowMs - lastSeenMs_ > T_LOST_MS)
+            {
+                enter(ZoneState::ERROR, nowMs);
+                break;
+            }
+
             if (nextZoneState == ZoneState::EMPTY)
             {
                 enter(ZoneState::SENDING, nowMs);
@@ -63,4 +76,5 @@ private:
     }
     ZoneState state_ = ZoneState::EMPTY;
     unsigned long stateSinceMs_ = 0;
+    unsigned long lastSeenMs_ = 0;
 };
