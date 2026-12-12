@@ -3,6 +3,7 @@
 
 const int SENSOR_PIN = 34;
 const int MOTOR_PIN = 17;
+const int MOTOR_DUTY = 70 * 255 / 100; // below 60 % the belt stalls; 100 % is too loud
 
 Zone zone;
 ZoneState fakeNext = ZoneState::HOLDING;
@@ -31,7 +32,7 @@ void loop()
   ZoneState before = zone.state();
   zone.update(sensorOn, fakePrev, fakeNext, millis());
 
-  ledcWrite(MOTOR_PIN, zone.motorOn() ? 255 : 0);
+  ledcWrite(MOTOR_PIN, zone.motorOn() ? MOTOR_DUTY : 0);
 
   if (zone.state() != before)
   {
