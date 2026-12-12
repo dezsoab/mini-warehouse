@@ -7,6 +7,10 @@ warehouse management system (WMS).
 - The rack is a shortened section: **8 columns × 5 levels × 2 sides = 80 slots**.
 - Pallets travel long side first and are stored short side facing the aisle.
 
+![Pallet flow CV02 → TT01 → TT02 → CV03](docs/images/turntable-flow.gif)
+
+*Turntable corner, CAD concept: CV02 → TT01 → TT02 → CV03.*
+
 All hardware and code built by Dezső Binder.
 
 ## Status
@@ -14,9 +18,9 @@ All hardware and code built by Dezső Binder.
 | Milestone | Goal | Status |
 |---|---|---|
 | M0 | Repo, Mosquitto, dev environment, state machine specs | ✅ |
-| M1 | One conveyor zone: pallet stops at the sensor | ⏳ |
+| M1 | One conveyor zone: pallet stops at the sensor (mechanics done, full cycle test open) | ⏳ |
 | M2 | ESP32 ↔ MQTT ↔ WMS: states in the database, pallet IDs | ⬜ |
-| M3 | Full conveyor line: 6 zones + 2 turntables, accumulation | ⬜ |
+| M3 | Full conveyor line: 6 zones + 2 turntables, accumulation (turntable concept modelled) | ⏳ |
 | M4 | WMS logic + UI: orders, dispatcher, rack view, simulator | ⬜ |
 | M5 | Stacker crane (SRM): fork, lift, travel, homing | ⬜ |
 | M6 | Full warehouse: store / retrieve by click, relocation, recovery | ⬜ |
@@ -26,11 +30,63 @@ All hardware and code built by Dezső Binder.
 
 | Layer | Technology |
 |---|---|
-| Mechanics | 3D-printed (PETG, TPU belts), pallets 70 × 47 mm |
+| Mechanics | 3D-printed: PETG parts, TPU belts and feet |
 | Controllers | 1 ESP32 for the conveyor, 1 ESP32 for the SRM, C++ / PlatformIO |
 | Messaging | MQTT (Mosquitto) |
 | WMS | Spring Boot + React UI, PostgreSQL |
 | Hosting | Docker Compose on a Raspberry Pi |
+
+## Mechanics
+
+### Conveyor zone
+
+Every zone is the same module with its own motor and sensor.
+
+| Dimension | Value |
+|---|---|
+| Zone length | 100 mm |
+| Drum spacing | 78 mm |
+| Width between the side walls | 54 mm |
+| Belt | TPU, 50 mm wide, 1 mm thick |
+| Belt height above the wall base | 60 mm |
+| Side guide above the belt | 4 mm |
+
+Zones are joined from below with plug-in TPU feet. They also keep the line from sliding.
+
+### Turntable (concept)
+
+| From above | From the side |
+|---|---|
+| ![Turntable corner from above](docs/images/turntable-top.png) | ![Turntable corner from the side](docs/images/turntable-side.png) |
+
+- The servo (purple) stands directly under the centre and turns the table by 90°.
+- A fixed ring around the servo carries the weight.
+- Both turntables share one base plate, so their distance is always exact.
+- CV02 and CV03 plug into the base plate with the same TPU feet that join the zones.
+- All conveyors get 25 mm longer legs to make room for the servos.
+
+| Dimension | Value |
+|---|---|
+| Base plate | 190 × 94.5 × 3 mm |
+| Distance TT01 ↔ TT02 (centres) | 112 mm |
+| Distance turntable ↔ conveyor zone (centres) | 106.5 mm |
+| Smallest gap while turning | about 2 mm |
+| Belt height above the floor | 62 mm |
+
+Concept only, not printed yet. Open: wall mounting on the turning plate, servo screws,
+cable routing and the final leg shape.
+
+## Electronics
+
+| Part | Use |
+|---|---|
+| ESP32 dev board | Conveyor controller |
+| N20 gear motor, 3–6 V, 145 rpm | One per zone and turntable (8) |
+| L9110S dual driver | Two motors each (4) |
+| TCRT5000 IR sensor | One per zone and turntable (8), runs on 3.3 V |
+| Miuzei MF90 servo, 180° | One per turntable (2) |
+| 5 V USB-C supply | Motors, servos and ESP32; a converter makes 3.3 V for the sensors |
+
 
 ## Conventions
 
@@ -108,8 +164,8 @@ Motors run forward only.
 
 | Folder | Content |
 |---|---|
-| `docs/` | State machines and specs |
+| `docs/` | State machines, specs and images |
 | `firmware/` | ESP32 code (conveyor, SRM) |
 | `wms/` | Backend + web UI |
-| `cad/` | Exported parts (STL / STEP) |
+| `cad/` | SolidCraft models (`.sc`) and exported parts (STEP / 3MF) |
 | `infrastructure/` | Docker Compose (Mosquitto, WMS, PostgreSQL) |
