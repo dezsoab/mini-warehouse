@@ -2,17 +2,17 @@
 #include <zone.h>
 
 const int ZONES = 3;
-const int ZONE_MMM = 100;
+const int ZONE_MM = 100;
 
-void setup() {};
-void tearDown() {};
+void setUp() {}
+void tearDown() {}
 
 bool sensorSeesPallet(int zone, int palletMM)
 {
-    // true if the pallet is in the last 20mmm of the zone
-    int zoneStart = zone * ZONE_MMM;
-    return palletMM > zoneStart + 80 && palletMM < zoneStart + ZONE_MMM;
-};
+    // true if the pallet is in the last 20mm of the zone
+    int zoneStart = zone * ZONE_MM;
+    return palletMM > zoneStart + 80 && palletMM < zoneStart + ZONE_MM;
+}
 
 void test_pallet_travels_to_last_zone()
 {
@@ -24,11 +24,11 @@ void test_pallet_travels_to_last_zone()
         zone[i].begin(sensorSeesPallet(i, palletAtMm), 0);
     }
 
-    unsigned int TOTAL_RUN_TIME = 5000;
+    unsigned long TOTAL_RUN_TIME = 5000;
 
-    for (int nowMs = 0; nowMs < TOTAL_RUN_TIME; nowMs += 10)
+    for (unsigned long nowMs = 0; nowMs < TOTAL_RUN_TIME; nowMs += 10)
     {
-        int palletZone = palletAtMm / ZONE_MMM;
+        int palletZone = palletAtMm / ZONE_MM;
         if (zone[palletZone].motorOn())
         {
             palletAtMm++;
@@ -42,7 +42,6 @@ void test_pallet_travels_to_last_zone()
             if (i > 0)
             {
                 prevZone = zone[i - 1].state();
-                ;
             }
             if (i < ZONES - 1)
             {
@@ -56,11 +55,11 @@ void test_pallet_travels_to_last_zone()
     TEST_ASSERT_TRUE(zone[0].state() == ZoneState::EMPTY);
     TEST_ASSERT_TRUE(zone[1].state() == ZoneState::EMPTY);
     TEST_ASSERT_TRUE(zone[2].state() == ZoneState::HOLDING);
-};
+}
 
 int main()
 {
     UNITY_BEGIN();
     RUN_TEST(test_pallet_travels_to_last_zone);
     return UNITY_END();
-};
+}
