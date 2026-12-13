@@ -24,15 +24,7 @@ public:
             return;
         }
 
-        if (sensorOn)
-        {
-            enter(ZoneState::HOLDING, nowMs);
-            lastSeenMs_ = nowMs;
-        }
-        else
-        {
-            enter(ZoneState::EMPTY, nowMs);
-        }
+        startFromSensor(sensorOn, nowMs);
     };
 
     void update(bool sensorOn, ZoneState prevZoneState, ZoneState nextZoneState, unsigned long nowMs)
@@ -91,12 +83,29 @@ public:
             break;
         }
     };
+    void begin(bool sensorOn, unsigned long nowMs)
+    {
+        startFromSensor(sensorOn, nowMs);
+    }
 
 private:
     void enter(ZoneState newState, unsigned long nowMs)
     {
         state_ = newState;
         stateSinceMs_ = nowMs;
+    }
+
+    void startFromSensor(bool sensorOn, unsigned long nowMs)
+    {
+        if (sensorOn)
+        {
+            enter(ZoneState::HOLDING, nowMs);
+            lastSeenMs_ = nowMs;
+        }
+        else
+        {
+            enter(ZoneState::EMPTY, nowMs);
+        }
     }
 
     ZoneState state_ = ZoneState::EMPTY;

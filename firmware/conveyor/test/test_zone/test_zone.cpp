@@ -182,7 +182,8 @@ void test_reset_holds_when_occupied()
 {
     Zone zone = errorZone();
 
-    zone.reset(true, 0);
+    zone.reset(true, 60000);
+    zone.update(false, ZoneState::EMPTY, ZoneState::HOLDING, 60000 + 100); // sensor flickers
 
     TEST_ASSERT_TRUE(zone.state() == ZoneState::HOLDING);
     TEST_ASSERT_FALSE(zone.motorOn());
@@ -195,6 +196,23 @@ void test_reset_ignored_without_error()
 
     TEST_ASSERT_TRUE(zone.state() == ZoneState::SENDING);
     TEST_ASSERT_TRUE(zone.motorOn());
+}
+
+void test_begin_empty_when_clear()
+{
+    Zone zone;
+    zone.begin(false, 0);
+
+    TEST_ASSERT_TRUE(zone.state() == ZoneState::EMPTY);
+    TEST_ASSERT_FALSE(zone.motorOn());
+}
+
+void test_begin_holds_when_occupied()
+{
+    Zone zone;
+    zone.begin(true, 0);
+    TEST_ASSERT_TRUE(zone.state() == ZoneState::HOLDING);
+    TEST_ASSERT_FALSE(zone.motorOn());
 }
 
 int main()
@@ -216,5 +234,7 @@ int main()
     RUN_TEST(test_reset_empties_when_clear);
     RUN_TEST(test_reset_holds_when_occupied);
     RUN_TEST(test_reset_ignored_without_error);
+    RUN_TEST(test_begin_empty_when_clear);
+    RUN_TEST(test_begin_holds_when_occupied);
     return UNITY_END();
 }

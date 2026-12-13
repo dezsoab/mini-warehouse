@@ -13,6 +13,7 @@ void setup()
   Serial.begin(115200);
   pinMode(SENSOR_PIN, INPUT);
   ledcAttach(MOTOR_PIN, 20000, 8);
+  zone.begin(digitalRead(SENSOR_PIN) == LOW, millis());
 }
 
 void loop()
