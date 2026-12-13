@@ -26,6 +26,13 @@ Zone sendingZone()
     return zone;
 }
 
+Zone errorZone()
+{
+    Zone zone = sendingZone();
+    zone.update(true, ZoneState::EMPTY, ZoneState::EMPTY, T_TRAVEL_MS + 1);
+    return zone;
+}
+
 void test_new_zone_is_empty()
 {
     Zone zone;
@@ -138,6 +145,16 @@ void test_holding_ignores_short_sensor_drop()
     TEST_ASSERT_FALSE(zone.motorOn());
 }
 
+void test_sending_errors_when_not_taken()
+{
+    Zone zone = sendingZone();
+
+    zone.update(true, ZoneState::EMPTY, ZoneState::EMPTY, T_TRAVEL_MS + 1);
+
+    TEST_ASSERT_TRUE(zone.state() == ZoneState::ERROR);
+    TEST_ASSERT_FALSE(zone.motorOn());
+}
+
 void test_holding_ignores_drop_right_after_arrival()
 {
     const unsigned long start = 60000; // 1 minute after power-on
@@ -149,6 +166,35 @@ void test_holding_ignores_drop_right_after_arrival()
 
     TEST_ASSERT_TRUE(zone.state() == ZoneState::HOLDING);
     TEST_ASSERT_FALSE(zone.motorOn());
+}
+
+void test_reset_empties_when_clear()
+{
+    Zone zone = errorZone();
+
+    zone.reset(false, 0);
+
+    TEST_ASSERT_TRUE(zone.state() == ZoneState::EMPTY);
+    TEST_ASSERT_FALSE(zone.motorOn());
+}
+
+void test_reset_holds_when_occupied()
+{
+    Zone zone = errorZone();
+
+    zone.reset(true, 0);
+
+    TEST_ASSERT_TRUE(zone.state() == ZoneState::HOLDING);
+    TEST_ASSERT_FALSE(zone.motorOn());
+}
+
+void test_reset_ignored_without_error()
+{
+    Zone zone = sendingZone();
+    zone.reset(true, 0);
+
+    TEST_ASSERT_TRUE(zone.state() == ZoneState::SENDING);
+    TEST_ASSERT_TRUE(zone.motorOn());
 }
 
 int main()
@@ -166,5 +212,9 @@ int main()
     RUN_TEST(test_holding_errors_when_pallet_lost);
     RUN_TEST(test_holding_ignores_short_sensor_drop);
     RUN_TEST(test_holding_ignores_drop_right_after_arrival);
+    RUN_TEST(test_sending_errors_when_not_taken);
+    RUN_TEST(test_reset_empties_when_clear);
+    RUN_TEST(test_reset_holds_when_occupied);
+    RUN_TEST(test_reset_ignored_without_error);
     return UNITY_END();
 }

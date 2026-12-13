@@ -17,8 +17,28 @@ class Zone
 public:
     ZoneState state() const { return state_; }
     bool motorOn() const { return state_ == ZoneState::RECEIVING || state_ == ZoneState::SENDING; }
+    void reset(bool sensorOn, unsigned long nowMs)
+    {
+        if (state_ != ZoneState::ERROR)
+        {
+            return;
+        }
+
+        if (sensorOn)
+        {
+            enter(ZoneState::HOLDING, nowMs);
+            lastSeenMs_ = nowMs;
+        }
+        else
+        {
+            enter(ZoneState::EMPTY, nowMs);
+        }
+    };
+
     void update(bool sensorOn, ZoneState prevZoneState, ZoneState nextZoneState, unsigned long nowMs)
     {
+        bool nextHasPallet = nextZoneState == ZoneState::SENDING || nextZoneState == ZoneState::HOLDING;
+
         switch (state_)
         {
         case ZoneState::EMPTY:
@@ -58,15 +78,19 @@ public:
             }
             break;
         case ZoneState::SENDING:
-            if (!sensorOn && (nextZoneState == ZoneState::SENDING || nextZoneState == ZoneState::HOLDING))
+            if (!sensorOn && nextHasPallet)
             {
                 enter(ZoneState::EMPTY, nowMs);
+            }
+            else if (!nextHasPallet && nowMs - stateSinceMs_ > T_TRAVEL_MS)
+            {
+                enter(ZoneState::ERROR, nowMs);
             }
             break;
         default:
             break;
         }
-    }
+    };
 
 private:
     void enter(ZoneState newState, unsigned long nowMs)
@@ -74,6 +98,7 @@ private:
         state_ = newState;
         stateSinceMs_ = nowMs;
     }
+
     ZoneState state_ = ZoneState::EMPTY;
     unsigned long stateSinceMs_ = 0;
     unsigned long lastSeenMs_ = 0;
