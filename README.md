@@ -20,7 +20,7 @@ All hardware and code built by Dezső Binder.
 | M0 | Repo, Mosquitto, dev environment, state machine specs | ✅ |
 | M1 | One conveyor zone: pallet stops at the sensor (mechanics done, full cycle test open) | ⏳ |
 | M2 | ESP32 ↔ MQTT ↔ WMS: states in the database, pallet IDs | ⬜ |
-| M3 | Full conveyor line: 6 zones + 2 turntables, accumulation (turntable concept modelled) | ⏳ |
+| M3 | Full conveyor line: 6 zones + 2 turntables, accumulation (turntable parts modelled, not printed) | ⏳ |
 | M4 | WMS logic + UI: orders, dispatcher, rack view, simulator | ⬜ |
 | M5 | Stacker crane (SRM): fork, lift, travel, homing | ⬜ |
 | M6 | Full warehouse: store / retrieve by click, relocation, recovery | ⬜ |
@@ -53,28 +53,45 @@ Every zone is the same module with its own motor and sensor.
 
 Zones are joined from below with plug-in TPU feet. They also keep the line from sliding.
 
-### Turntable (concept)
+### Turntable
 
-| From above | From the side |
-|---|---|
-| ![Turntable corner from above](docs/images/turntable-top.png) | ![Turntable corner from the side](docs/images/turntable-side.png) |
+![Both turntables turning between CV02 and CV03](docs/images/turntable-parts.gif)
 
-- The servo (purple) stands directly under the centre and turns the table by 90°.
+- The servo stands directly under the centre and turns the table by 90°.
 - A fixed ring around the servo carries the weight.
 - Both turntables share one base plate, so their distance is always exact.
 - CV02 and CV03 plug into the base plate with the same TPU feet that join the zones.
-- All conveyors get 25 mm longer legs to make room for the servos.
+- The table walls click into the turning plate.
+- Motor and sensor wires hang in a loose loop, so the table can turn.
+- All conveyors stand 25 mm taller than first planned, to make room for the servos.
 
 | Dimension | Value |
 |---|---|
-| Base plate | 190 × 94.5 × 3 mm |
+| Base plate | 190 × 95.5 × 3 mm |
 | Distance TT01 ↔ TT02 (centres) | 112 mm |
-| Distance turntable ↔ conveyor zone (centres) | 106.5 mm |
-| Smallest gap while turning | about 2 mm |
+| Distance turntable ↔ conveyor zone (centres) | 107.5 mm |
+| Smallest gap while turning | about 3 mm |
 | Belt height above the floor | 62 mm |
 
-Concept only, not printed yet. Open: wall mounting on the turning plate, servo screws,
-cable routing and the final leg shape.
+Modelled, not printed yet. Open: the servo mount, until the real servo is measured.
+
+### Stacker crane (concept)
+
+![Crane storing a pallet](docs/images/srm-concept.gif)
+
+*The crane takes a pallet from OUT and stores it in column 3, level 4.*
+
+- Travels on one rail, pulled by a toothed belt.
+- A threaded rod lifts the carriage.
+- The fork has two stages and reaches into the racks on both sides.
+- Each pallet rests on two beams.
+
+| Dimension | Value |
+|---|---|
+| Aisle width | 84 mm |
+| Column spacing | 60 mm |
+| Level spacing | 60 mm |
+| Fork reach | 79 mm to each side |
 
 ## Electronics
 
